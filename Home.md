@@ -29,22 +29,34 @@ import { NgTerminalModule } from 'ng-terminal';
 4. You should implement `AfterViewInit`. And you can get an instance of `NgTerminalComponent` with `@ViewChild` after `ngAfterViewInit()` is called as follows.
 
 ```typescript
-export class YourComponent implements AfterViewInit{
-  @ViewChild('term', {static: false}) child: NgTerminal;
-  
-  ngAfterViewInit(){
+import { AfterViewInit, Component, ViewChild } from '@angular/core';
+
+import { FunctionsUsingCSI, NgTerminal } from "ng-terminal";
+
+@Component({
+  selector: 'app-terminal',
+  templateUrl: './terminal.component.html',
+  styleUrl: './terminal.component.scss'
+})
+export class TerminalComponent implements AfterViewInit {
+  readonly prompt = '\n' + FunctionsUsingCSI.cursorColumn(1) + '$ ';
+
+  @ViewChild('term', { static: false }) child!: NgTerminal;
+
+  ngAfterViewInit() {
     this.child.onData().subscribe((input) => {
       if (input === '\r') { // Carriage Return (When Enter is pressed)
         this.child.write(this.prompt);
       } else if (input === '\u007f') { // Delete (When Backspace is pressed)
-        if (this.child.underlying.buffer.active.cursorX > 2) {
+        if (this.child.underlying!.buffer.active.cursorX > 2) {
           this.child.write('\b \b');
         }
       } else if (input === '\u0003') { // End of Text (When Ctrl and C are pressed)
-          this.child.write('^C');
-          this.child.write(this.prompt);
-      }else
+        this.child.write('^C');
+        this.child.write(this.prompt);
+      } else
         this.child.write(input);
     });
   }
+}
 ```
