@@ -20,6 +20,13 @@ import { NgTerminalModule } from 'ng-terminal';
     imports: [ NgTerminalModule, 
 ```
 
+To see debug logs of this library, you can use `forRoot({enableLog: true})`.
+
+```typescript
+import { NgTerminalModule } from 'ng-terminal';
+@NgModule({
+    imports: [ NgTerminalModule.forRoot({enableLog: true}), 
+```
 3. Put the component `<ng-terminal>` into your component where you want to open a terminal. The terminal do nothing before you write codes with properties and APIs.
 
 ```html
